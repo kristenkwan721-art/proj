@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DETERMINANT | 十如仕 AI 穿搭定制</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #F4F4F4;
+            color: #222;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* 隐藏滚动条 */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 自定义滑块 */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #000;
+            border: 3px solid #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-top: -8px;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 2px;
+            background: #E5E7EB;
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        .brand-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            transform: scale(1.05);
+        }
+
+        .brand-slide.active {
+            opacity: 1;
+        }
+
+        .progress-bar-inner {
+            height: 100%;
+            background: white;
+            width: 0%;
+            transition: width 0.05s linear;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 品牌 AR 介绍屏 -->
+    <div id="brand-intro" class="fixed inset-0 z-50 bg-black flex flex-col overflow-hidden">
+        <div id="slides-container">
+            <!-- 图片将由 JS 注入 -->
+        </div>
+
+        <!-- 顶部 Logo -->
+        <div class="absolute top-0 w-full p-8 z-20 flex justify-between items-center text-white/80">
+            <div class="tracking-[0.4em] font-bold text-xs">DETERMINANT</div>
+            <div id="play-pause" class="p-2 border border-white/20 rounded-full backdrop-blur-md cursor-pointer">
+                <svg id="pause-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+            </div>
+        </div>
+
+        <!-- 底部内容 -->
+        <div class="relative z-10 flex flex-col justify-end h-full p-10 pb-16 bg-gradient-to-t from-black/80 via-transparent to-transparent">
+            <div class="mb-8">
+                <div class="flex items-center gap-3 mb-5 opacity-90">
+                    <span class="w-8 h-[1px] bg-white/50"></span>
+                    <span id="slide-subtitle" class="text-[10px] tracking-[0.2em] text-white uppercase">加载中...</span>
+                </div>
+                <h1 id="slide-title" class="text-3xl font-medium text-white mb-6 tracking-widest leading-tight">品牌故事</h1>
+                <p id="slide-desc" class="text-sm text-gray-300 leading-relaxed font-light opacity-80"></p>
+            </div>
+
+            <!-- 分段进度条 -->
+            <div class="flex gap-2 mb-12" id="progress-bars">
+                <div class="h-[2px] flex-1 bg-white/20"><div class="progress-bar-inner"></div></div>
+                <div class="h-[2px] flex-1 bg-white/20"><div class="progress-bar-inner"></div></div>
+                <div class="h-[2px] flex-1 bg-white/20"><div class="progress-bar-inner"></div></div>
+            </div>
+
+            <button onclick="startApp()" class="w-full py-5 border border-white/30 text-white tracking-[0.3em] text-[10px] uppercase hover:bg-white hover:text-black transition-all duration-500">
+                开启私人定制体验
+            </button>
+        </div>
+    </div>
+
+    <!-- 主应用界面 -->
+    <div id="main-app" class="hidden min-h-screen flex justify-center py-0 sm:py-10">
+        <div class="w-full max-w-md bg-white shadow-2xl flex flex-col min-h-screen sm:min-h-0">
+            
+            <!-- 页头 -->
+            <div class="pt-14 pb-6 px-10 border-b border-gray-100 flex justify-between items-end">
+                <div>
+                    <h1 class="text-lg font-bold tracking-[0.4em] text-black">DETERMINANT</h1>
+                    <p class="text-[9px] text-gray-400 uppercase tracking-widest mt-1">AI Bespoke Experience</p>
+                </div>
+                <div id="step-indicator" class="text-[10px] text-gray-300 font-bold">1/3</div>
+            </div>
+
+            <!-- 内容区 -->
+            <div class="flex-1 px-10 py-10 overflow-y-auto">
+                
+                <!-- 步骤 1: 体型数据 -->
+                <div id="step-1" class="step-content active fade-in">
+                    <h2 class="text-xl font-medium mb-1 text-black">身材数字化</h2>
+                    <p class="text-[11px] text-gray-400 mb-12 tracking-wider uppercase">Body Data Digitalization</p>
+
+                    <div class="space-y-10">
+                        <div class="flex gap-10">
+                            <div class="flex-1 border-b border-black pb-2">
+                                <label class="block text-[10px] text-gray-400 mb-2 uppercase tracking-tighter">身高 Height (cm)</label>
+                                <input type="number" id="height" value="175" class="w-full text-2xl font-light outline-none bg-transparent">
+                            </div>
+                            <div class="flex-1 border-b border-black pb-2">
+                                <label class="block text-[10px] text-gray-400 mb-2 uppercase tracking-tighter">体重 Weight (kg)</label>
+                                <input type="number" id="weight" value="70" class="w-full text-2xl font-light outline-none bg-transparent">
+                            </div>
+                        </div>
+
+                        <div class="space-y-8">
+                            <div>
+                                <div class="flex justify-between items-end mb-3">
+                                    <label class="text-[10px] text-gray-400 uppercase tracking-widest">胸围</label>
+                                    <span class="text-lg font-light"><span id="val-bust">98</span><span class="text-[10px] ml-1">cm</span></span>
+                                </div>
+                                <input type="range" id="bust" min="60" max="140" value="98" oninput="updateRange('bust')">
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-end mb-3">
+                                    <label class="text-[10px] text-gray-400 uppercase tracking-widest">腰围</label>
+                                    <span class="text-lg font-light"><span id="val-waist">82</span><span class="text-[10px] ml-1">cm</span></span>
+                                </div>
+                                <input type="range" id="waist" min="60" max="140" value="82" oninput="updateRange('waist')">
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-end mb-3">
+                                    <label class="text-[10px] text-gray-400 uppercase tracking-widest">臀围</label>
+                                    <span class="text-lg font-light"><span id="val-hips">96</span><span class="text-[10px] ml-1">cm</span></span>
+                                </div>
+                                <input type="range" id="hips" min="60" max="140" value="96" oninput="updateRange('hips')">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="goToStep(2)" class="w-full mt-16 bg-black text-white py-5 text-[11px] tracking-[0.3em] font-bold hover:bg-gray-900 transition-all">
+                        CONTINUE
+                    </button>
+                </div>
+
+                <!-- 步骤 2: 肤色 -->
+                <div id="step-2" class="step-content fade-in">
+                    <h2 class="text-xl font-medium mb-1 text-black">色彩美学</h2>
+                    <p class="text-[11px] text-gray-400 mb-12 tracking-wider uppercase">Color Diagnostics</p>
+
+                    <div class="space-y-4" id="skin-tones">
+                        <div onclick="selectTone('warm')" class="tone-card p-6 border border-gray-100 flex items-center gap-6 cursor-pointer hover:bg-gray-50 transition-all">
+                            <div class="w-10 h-10 rounded-full bg-[#D6C5B0] border border-gray-100"></div>
+                            <div class="flex-1">
+                                <h3 class="text-xs font-bold tracking-wider">暖基调 Warm</h3>
+                                <p class="text-[10px] text-gray-400 mt-1">手腕血管呈淡绿色/橄榄色</p>
+                            </div>
+                        </div>
+                        <div onclick="selectTone('cool')" class="tone-card p-6 border border-gray-100 flex items-center gap-6 cursor-pointer hover:bg-gray-50 transition-all">
+                            <div class="w-10 h-10 rounded-full bg-[#B0BCC2] border border-gray-100"></div>
+                            <div class="flex-1">
+                                <h3 class="text-xs font-bold tracking-wider">冷基调 Cool</h3>
+                                <p class="text-[10px] text-gray-400 mt-1">手腕血管呈蓝色/紫色</p>
+                            </div>
+                        </div>
+                        <div onclick="selectTone('neutral')" class="tone-card p-6 border border-gray-100 flex items-center gap-6 cursor-pointer hover:bg-gray-50 transition-all">
+                            <div class="w-10 h-10 rounded-full bg-[#C5C5C5] border border-gray-100"></div>
+                            <div class="flex-1">
+                                <h3 class="text-xs font-bold tracking-wider">中性基调 Neutral</h3>
+                                <p class="text-[10px] text-gray-400 mt-1">蓝绿混杂或难以辨认</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 mt-16">
+                        <button onclick="goToStep(1)" class="px-6 py-5 border border-gray-100 text-gray-300 hover:text-black">←</button>
+                        <button onclick="goToStep(3)" id="tone-next" disabled class="flex-1 py-5 text-[11px] tracking-[0.3em] font-bold bg-gray-100 text-gray-300 cursor-not-allowed transition-all">NEXT STEP</button>
+                    </div>
+                </div>
+
+                <!-- 步骤 3: 季节 -->
+                <div id="step-3" class="step-content fade-in">
+                    <h2 class="text-xl font-medium mb-1 text-black">季节语境</h2>
+                    <p class="text-[11px] text-gray-400 mb-12 tracking-wider uppercase">Seasonal Context</p>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div onclick="selectSeason('spring')" class="season-card p-10 border border-gray-100 text-center cursor-pointer hover:border-black transition-all">
+                            <div class="text-[10px] font-bold tracking-[0.2em]">SPRING</div>
+                        </div>
+                        <div onclick="selectSeason('summer')" class="season-card p-10 border border-gray-100 text-center cursor-pointer hover:border-black transition-all">
+                            <div class="text-[10px] font-bold tracking-[0.2em]">SUMMER</div>
+                        </div>
+                        <div onclick="selectSeason('autumn')" class="season-card p-10 border border-gray-100 text-center cursor-pointer hover:border-black transition-all">
+                            <div class="text-[10px] font-bold tracking-[0.2em]">AUTUMN</div>
+                        </div>
+                        <div onclick="selectSeason('winter')" class="season-card p-10 border border-gray-100 text-center cursor-pointer hover:border-black transition-all">
+                            <div class="text-[10px] font-bold tracking-[0.2em]">WINTER</div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 mt-16">
+                        <button onclick="goToStep(2)" class="px-6 py-5 border border-gray-100 text-gray-300 hover:text-black">←</button>
+                        <button onclick="generateReport()" class="flex-1 bg-black text-white py-5 text-[11px] tracking-[0.3em] font-bold">GENERATE REPORT</button>
+                    </div>
+                </div>
+
+                <!-- 步骤 4: 结果报告 -->
+                <div id="step-4" class="step-content fade-in pb-16">
+                    <div class="text-center mb-12">
+                        <p class="text-[9px] text-gray-300 uppercase tracking-[0.3em] mb-4">Diagnosis Report</p>
+                        <h2 id="res-shape" class="text-2xl font-light tracking-widest text-black">-</h2>
+                        <div class="w-10 h-px bg-black mx-auto mt-8"></div>
+                    </div>
+
+                    <div class="space-y-12">
+                        <section>
+                            <div class="flex items-center gap-3 mb-6">
+                                <span class="text-[10px] font-bold text-gray-300">01</span>
+                                <h3 class="text-[11px] font-bold uppercase tracking-widest">身形适配建议</h3>
+                            </div>
+                            <div class="bg-gray-50 p-6">
+                                <p id="res-shape-desc" class="text-sm font-medium mb-3"></p>
+                                <p id="res-shape-tips" class="text-xs text-gray-500 leading-relaxed font-light"></p>
+                            </div>
+                        </section>
+
+                        <section>
+                            <div class="flex items-center gap-3 mb-6">
+                                <span class="text-[10px] font-bold text-gray-300">02</span>
+                                <h3 class="text-[11px] font-bold uppercase tracking-widest">色彩美学方案</h3>
+                            </div>
+                            <div class="border border-gray-100 p-6">
+                                <div id="res-colors" class="grid grid-cols-4 gap-4 mb-6"></div>
+                                <div id="res-color-avoid" class="text-[9px] text-gray-400 mt-4 pt-4 border-t border-gray-50"></div>
+                            </div>
+                        </section>
+
+                        <section>
+                            <div class="flex items-center gap-3 mb-6">
+                                <span class="text-[10px] font-bold text-gray-300">03</span>
+                                <h3 class="text-[11px] font-bold uppercase tracking-widest">本季精选搭配</h3>
+                            </div>
+                            <div class="bg-black text-white p-8">
+                                <p id="res-season-name" class="text-[9px] text-gray-500 uppercase tracking-[0.2em] mb-3"></p>
+                                <p id="res-outfit" class="text-lg font-medium mb-4 leading-tight"></p>
+                                <p id="res-season-extra" class="text-xs text-gray-400 font-light leading-relaxed"></p>
+                            </div>
+                        </section>
+                    </div>
+
+                    <button onclick="resetApp()" class="w-full py-10 text-[9px] tracking-[0.3em] font-bold text-gray-300 hover:text-black transition-colors underline underline-offset-8 decoration-gray-200 uppercase">
+                        Re-Diagnose
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 数据定义 ---
+        const BRAND_ASSETS = [
+            {
+                title: "溯源·至臻之选",
+                subtitle: "新疆阿克苏长绒棉",
+                desc: "沐浴3000小时纯净日光，每一朵棉花都蕴含大自然的力量。我们从源头把控，只为给您最细腻的触感。",
+                url: "https://images.unsplash.com/photo-1594904351111-a072f80b1a71?auto=format&fit=crop&w=1000&q=80"
+            },
+            {
+                title: "科技·赋能生活",
+                subtitle: "DP3.5免烫技术",
+                desc: "告别繁琐的熨烫。十如仕专利技术，洗后平整如新，让您在快节奏的都市生活中始终保持从容与体面。",
+                url: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=80"
+            },
+            {
+                title: "环保·共筑未来",
+                subtitle: "可持续发展理念",
+                desc: "从零水洗染到绿色工厂，我们在每一个环节践行环保承诺。少即是多，不仅是穿衣哲学，更是对地球的敬意。",
+                url: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1000&q=80"
+            }
+        ];
+
+        // --- 状态管理 ---
+        let currentSlide = 0;
+        let progress = 0;
+        let isPlaying = true;
+        let selectedTone = '';
+        let selectedSeason = 'spring';
+
+        // --- 初始化 AR 屏 ---
+        function initBrandIntro() {
+            const container = document.getElementById('slides-container');
+            BRAND_ASSETS.forEach((asset, idx) => {
+                const div = document.createElement('div');
+                div.className = `brand-slide ${idx === 0 ? 'active' : ''}`;
+                div.innerHTML = `<img src="${asset.url}" class="w-full h-full object-cover">`;
+                container.appendChild(div);
+            });
+            updateSlideContent();
+            animate();
+        }
+
+        function updateSlideContent() {
+            const asset = BRAND_ASSETS[currentSlide];
+            document.getElementById('slide-title').innerText = asset.title;
+            document.getElementById('slide-subtitle').innerText = asset.subtitle;
+            document.getElementById('slide-desc').innerText = asset.desc;
+            
+            const slides = document.querySelectorAll('.brand-slide');
+            slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+        }
+
+        function animate() {
+            if (isPlaying) {
+                progress += 0.8;
+                if (progress >= 100) {
+                    progress = 0;
+                    currentSlide = (currentSlide + 1) % BRAND_ASSETS.length;
+                    updateSlideContent();
+                }
+                const inners = document.querySelectorAll('.progress-bar-inner');
+                inners.forEach((bar, i) => {
+                    if (i < currentSlide) bar.style.width = '100%';
+                    else if (i === currentSlide) bar.style.width = progress + '%';
+                    else bar.style.width = '0%';
+                });
+            }
+            requestAnimationFrame(animate);
+        }
+
+        document.getElementById('play-pause').onclick = () => {
+            isPlaying = !isPlaying;
+            document.getElementById('pause-icon').style.opacity = isPlaying ? '1' : '0.5';
+        };
+
+        // --- 应用逻辑 ---
+        function startApp() {
+            document.getElementById('brand-intro').style.display = 'none';
+            document.getElementById('main-app').classList.remove('hidden');
+        }
+
+        function updateRange(id) {
+            document.getElementById('val-' + id).innerText = document.getElementById(id).value;
+        }
+
+        function goToStep(n) {
+            document.querySelectorAll('.step-content').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-' + n).classList.add('active');
+            if (n < 4) document.getElementById('step-indicator').innerText = n + '/3';
+            else document.getElementById('step-indicator').innerText = '';
+        }
+
+        function selectTone(tone) {
+            selectedTone = tone;
+            document.querySelectorAll('.tone-card').forEach(c => c.classList.remove('border-black', 'bg-gray-50'));
+            event.currentTarget.classList.add('border-black', 'bg-gray-50');
+            document.getElementById('tone-next').disabled = false;
+            document.getElementById('tone-next').classList.replace('bg-gray-100', 'bg-black');
+            document.getElementById('tone-next').classList.replace('text-gray-300', 'text-white');
+            document.getElementById('tone-next').classList.remove('cursor-not-allowed');
+        }
+
+        function selectSeason(s) {
+            selectedSeason = s;
+            document.querySelectorAll('.season-card').forEach(c => c.classList.remove('bg-black', 'text-white', 'border-black'));
+            event.currentTarget.classList.add('bg-black', 'text-white', 'border-black');
+        }
+
+        function generateReport() {
+            const h = parseInt(document.getElementById('height').value);
+            const w = parseInt(document.getElementById('weight').value);
+            const b = parseInt(document.getElementById('bust').value);
+            const wa = parseInt(document.getElementById('waist').value);
+            const hi = parseInt(document.getElementById('hips').value);
+
+            // 身形逻辑
+            let shape = 'H型 / 均称型';
+            let desc = '上下半身比例平衡，线条感平直。';
+            let tips = '推荐尝试修身版型（Slim Fit），通过合体的剪裁勾勒身形。';
+
+            if (b - wa >= 15 && hi - wa >= 15) {
+                shape = '倒三角型 / 健壮型';
+                desc = '肩胸廓宽阔，腰臀比例紧实，标准的衣架子身材。';
+                tips = '首选十如仕标准版型（Regular Fit）衬衫，不仅包容胸部围度，更能展现利落腰线。';
+            } else if (wa >= b || wa >= hi) {
+                shape = '圆润型 / 稳重型';
+                desc = '腰部较为饱满，穿着舒适度是第一要义。';
+                tips = '推荐选择深色系单品。十如仕弹性纤维衬衫能提供极致的运动自由度。';
+            }
+
+            // 色彩逻辑
+            const colorMap = {
+                warm: { name: '暖色调', colors: ['#D2B48C', '#556B2F', '#8B4513', '#333333'], avoid: '纯净冷紫色、荧光蓝' },
+                cool: { name: '冷色调', colors: ['#FFFFFF', '#1C2B4B', '#808080', '#ADD8E6'], avoid: '暗哑土黄色、发红棕色' },
+                neutral: { name: '中性调', colors: ['#F5F5F5', '#2F4F4F', '#000080', '#E5E4E2'], avoid: '过于杂乱的高饱和色' }
+            };
+
+            // 渲染报告
+            document.getElementById('res-shape').innerText = shape;
+            document.getElementById('res-shape-desc').innerText = desc;
+            document.getElementById('res-shape-tips').innerText = tips;
+            
+            const colorData = colorMap[selectedTone];
+            let colorHtml = '';
+            colorData.colors.forEach(c => {
+                colorHtml += `<div class="flex flex-col gap-2"><div class="aspect-square shadow-inner" style="background:${c}"></div></div>`;
+            });
+            document.getElementById('res-colors').innerHTML = colorHtml;
+            document.getElementById('res-color-avoid').innerHTML = `<span class="text-black font-bold mr-2">避雷说明:</span> ${colorData.avoid}`;
+
+            const seasonData = {
+                spring: { name: 'SPRING', outfit: 'DP3.5免烫长袖衬衫 + 弹性休闲西裤', extra: '春季温差大，十如仕长袖衬衫提供极佳的全天候平整度。' },
+                summer: { name: 'SUMMER', outfit: '超细支长绒棉短袖T恤 + 凉感科技短裤', extra: '夏季推荐选择具有吸湿排汗科技的冰爽棉系列。' },
+                autumn: { name: 'AUTUMN', outfit: '长绒棉衬衫 + 针织马甲 + 斜纹休闲裤', extra: '利用衬衫作为基底叠穿，既能保暖又不失商务绅士感。' },
+                winter: { name: 'WINTER', outfit: '法兰绒衬衫 + 羊毛大衣 + 保暖内搭', extra: '冬季推荐高克重的面料，在寒冷季节提供扎实的质感支持。' }
+            }[selectedSeason];
+
+            document.getElementById('res-season-name').innerText = seasonData.name;
+            document.getElementById('res-outfit').innerText = seasonData.outfit;
+            document.getElementById('res-season-extra').innerText = seasonData.extra;
+
+            goToStep(4);
+        }
+
+        function resetApp() {
+            window.location.reload();
+        }
+
+        // 启动
+        window.onload = initBrandIntro;
+    </script>
+</body>
+</html>
